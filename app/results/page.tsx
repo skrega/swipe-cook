@@ -55,25 +55,25 @@ export default function ResultsPage() {
       </div>
 
       <div className="text-center">
-        <h1 className="font-display text-2xl font-semibold text-[#2a1810]">
+        <h1 className="font-display text-2xl font-semibold text-foreground">
           Варианты блюд
         </h1>
-        <p className="mt-1 text-sm text-[#5c3d2e]/75">
+        <p className="mt-1 text-sm text-muted-foreground">
           Подобрали по твоим продуктам · выбери рецепт
         </p>
       </div>
 
       {selectedLine && (
-        <div className="w-full max-w-lg rounded-2xl border border-[#2a1810]/8 bg-white/50 px-4 py-3 text-center text-sm text-[#5c3d2e]">
+        <div className="w-full max-w-lg rounded-2xl border border-border bg-panel px-4 py-3 text-center text-sm text-muted-foreground">
           {selectedLine}
         </div>
       )}
 
       {state.candidatesError && (
-        <div className="w-full max-w-lg space-y-3 rounded-2xl border border-amber-300/60 bg-amber-50 px-4 py-4 text-[#5c3d2e]">
-          <p className="font-medium text-amber-950">{state.candidatesError}</p>
+        <div className="w-full max-w-lg space-y-3 rounded-2xl border border-warn-border bg-warn px-4 py-4 text-warn-foreground">
+          <p className="font-medium">{state.candidatesError}</p>
           {state.missingSuggestions.length > 0 && (
-            <p className="text-sm">
+            <p className="text-sm opacity-90">
               Попробуй добавить: {state.missingSuggestions.join(", ")}.
             </p>
           )}

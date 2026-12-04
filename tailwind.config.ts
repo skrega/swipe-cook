@@ -39,6 +39,28 @@ const config: Config = {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
         },
+        panel: "hsl(var(--panel))",
+        soft: "hsl(var(--soft))",
+        chip: "hsl(var(--chip))",
+        hero: {
+          from: "hsl(var(--hero-from))",
+          to: "hsl(var(--hero-to))",
+          foreground: "hsl(var(--hero-fg))",
+        },
+        warn: {
+          DEFAULT: "hsl(var(--warn-bg))",
+          foreground: "hsl(var(--warn-fg))",
+          border: "hsl(var(--warn-border))",
+        },
+      },
+      backgroundImage: {
+        "hero-card":
+          "linear-gradient(to bottom right, hsl(var(--hero-from)), hsl(var(--hero-to)))",
+        swipe:
+          "linear-gradient(to bottom right, var(--swipe-from), var(--swipe-via), var(--swipe-to))",
+      },
+      boxShadow: {
+        swipe: "0 16px 40px -14px var(--swipe-shadow)",
       },
       borderRadius: {
         lg: "var(--radius)",

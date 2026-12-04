@@ -7,22 +7,86 @@
 :root {
   --background: 28 45% 96%;
   --foreground: 18 45% 12%;
-  --card: 30 50% 98%;
+  --card: 30 55% 98%;
   --card-foreground: 18 45% 12%;
   --primary: 22 72% 48%;
   --primary-foreground: 30 40% 98%;
   --secondary: 28 35% 90%;
   --secondary-foreground: 18 40% 20%;
   --muted: 28 25% 92%;
-  --muted-foreground: 20 20% 40%;
+  --muted-foreground: 20 28% 32%;
   --accent: 32 80% 92%;
   --accent-foreground: 18 45% 18%;
   --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 98%;
-  --border: 24 25% 85%;
-  --input: 24 25% 85%;
+  --border: 24 25% 82%;
+  --input: 24 25% 82%;
   --ring: 22 72% 48%;
   --radius: 0.75rem;
+
+  --panel: 30 60% 99% / 0.72;
+  --panel-solid: 30 50% 97%;
+  --soft: 28 100% 96%;
+  --chip: 28 80% 94%;
+  --hero-from: 18 45% 12%;
+  --hero-to: 20 28% 32%;
+  --hero-fg: 30 40% 98%;
+  --warn-bg: 48 96% 89%;
+  --warn-fg: 28 60% 22%;
+  --warn-border: 43 74% 66%;
+
+  --glow-1: rgba(255, 180, 100, 0.35);
+  --glow-2: rgba(255, 120, 80, 0.2);
+  --page-top: #fff6eb;
+  --page-mid: #f3e4d4;
+  --page-bottom: #ead5c0;
+
+  --swipe-from: #fff8f0;
+  --swipe-via: #ffe8d2;
+  --swipe-to: #ffd4a8;
+  --swipe-shadow: rgba(120, 50, 20, 0.45);
+}
+
+.dark {
+  --background: 24 18% 10%;
+  --foreground: 30 35% 92%;
+  --card: 24 16% 14%;
+  --card-foreground: 30 35% 92%;
+  --primary: 28 78% 55%;
+  --primary-foreground: 24 30% 10%;
+  --secondary: 24 14% 18%;
+  --secondary-foreground: 30 25% 88%;
+  --muted: 24 12% 16%;
+  --muted-foreground: 28 18% 68%;
+  --accent: 26 28% 20%;
+  --accent-foreground: 32 60% 88%;
+  --destructive: 0 62% 48%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 24 12% 22%;
+  --input: 24 12% 22%;
+  --ring: 28 78% 55%;
+
+  --panel: 24 16% 16% / 0.78;
+  --panel-solid: 24 16% 16%;
+  --soft: 24 18% 18%;
+  --chip: 26 22% 22%;
+  --hero-from: 22 24% 18%;
+  --hero-to: 24 32% 28%;
+  --hero-fg: 32 40% 94%;
+  --warn-bg: 36 40% 16%;
+  --warn-fg: 40 70% 78%;
+  --warn-border: 36 45% 32%;
+
+  --glow-1: rgba(232, 140, 60, 0.18);
+  --glow-2: rgba(200, 90, 50, 0.12);
+  --page-top: #17120f;
+  --page-mid: #1c1612;
+  --page-bottom: #14100d;
+
+  --swipe-from: #2a211c;
+  --swipe-via: #332820;
+  --swipe-to: #3d2e22;
+  --swipe-shadow: rgba(0, 0, 0, 0.55);
 }
 
 @layer base {
@@ -33,9 +97,14 @@
   body {
     @apply bg-background text-foreground antialiased;
     background-image:
-      radial-gradient(ellipse 80% 50% at 10% -10%, rgba(255, 180, 100, 0.35), transparent),
-      radial-gradient(ellipse 60% 40% at 90% 0%, rgba(255, 120, 80, 0.2), transparent),
-      linear-gradient(180deg, #fff6eb 0%, #f3e4d4 45%, #ead5c0 100%);
+      radial-gradient(ellipse 80% 50% at 10% -10%, var(--glow-1), transparent),
+      radial-gradient(ellipse 60% 40% at 90% 0%, var(--glow-2), transparent),
+      linear-gradient(
+        180deg,
+        var(--page-top) 0%,
+        var(--page-mid) 45%,
+        var(--page-bottom) 100%
+      );
     min-height: 100dvh;
   }
 }

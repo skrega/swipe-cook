@@ -48,10 +48,10 @@ export default function HomePage() {
       <div className="flex w-full flex-col gap-5 pb-24">
         <div className="flex items-start justify-between gap-3">
           <div className="text-center sm:text-left">
-            <h1 className="font-display text-2xl font-semibold text-[#2a1810]">
+            <h1 className="font-display text-2xl font-semibold text-foreground">
               Что есть на кухне?
             </h1>
-            <p className="mt-1 text-sm text-[#5c3d2e]/75">
+            <p className="mt-1 text-sm text-muted-foreground">
               Отметь продукты по категориям
             </p>
           </div>
@@ -59,7 +59,7 @@ export default function HomePage() {
             type="button"
             variant="ghost"
             size="sm"
-            className="shrink-0 text-[#8a4b12]"
+            className="shrink-0 text-primary"
             onClick={() => dispatch({ type: "CLEAR_MODE" })}
           >
             Сменить
@@ -74,7 +74,7 @@ export default function HomePage() {
           }
         />
 
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#2a1810]/10 bg-[#fff6eb]/95 px-4 py-3 backdrop-blur-sm">
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 px-4 py-3 backdrop-blur-sm">
           <div className="mx-auto flex w-full max-w-lg items-center gap-2">
             <Button
               type="button"
@@ -101,7 +101,6 @@ export default function HomePage() {
     );
   }
 
-  // cards mode
   const total = state.deckIds.length || 1;
   const done = Math.min(state.deckIndex, total);
   const deckExhausted = state.deckIndex >= state.deckIds.length;
@@ -130,15 +129,15 @@ export default function HomePage() {
           type="button"
           variant="ghost"
           size="sm"
-          className="absolute right-0 top-0 text-[#8a4b12]"
+          className="absolute right-0 top-0 text-primary"
           onClick={() => dispatch({ type: "CLEAR_MODE" })}
         >
           Сменить
         </Button>
-        <h1 className="font-display text-2xl font-semibold text-[#2a1810]">
+        <h1 className="font-display text-2xl font-semibold text-foreground">
           Что есть на кухне?
         </h1>
-        <p className="mt-1 text-sm text-[#5c3d2e]/75">
+        <p className="mt-1 text-sm text-muted-foreground">
           Свайпай · вправо — беру · влево — пропуск
         </p>
       </div>
@@ -153,9 +152,9 @@ export default function HomePage() {
           emptyMessage="Колода закончилась"
         />
       ) : (
-        <div className="flex h-[315px] w-full max-w-[285px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[#2a1810]/20 bg-white/50 px-4 text-center">
-          <p className="font-display text-xl text-[#2a1810]">Колода пройдена</p>
-          <p className="text-sm text-[#5c3d2e]">
+        <div className="flex h-[315px] w-full max-w-[285px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-panel px-4 text-center">
+          <p className="font-display text-xl text-foreground">Колода пройдена</p>
+          <p className="text-sm text-muted-foreground">
             Выбрано продуктов: {count}
           </p>
         </div>
@@ -195,25 +194,25 @@ export default function HomePage() {
       </div>
 
       {showSelected && (
-        <div className="w-full max-w-sm rounded-2xl border border-[#2a1810]/10 bg-white/70 p-4 shadow-sm">
-          <h2 className="mb-3 font-display text-lg text-[#2a1810]">
+        <div className="w-full max-w-sm rounded-2xl border border-border bg-panel p-4 shadow-sm">
+          <h2 className="mb-3 font-display text-lg text-foreground">
             Выбранные продукты
           </h2>
           {selectedItems.length === 0 ? (
-            <p className="text-sm text-[#5c3d2e]/75">Пока ничего не выбрано</p>
+            <p className="text-sm text-muted-foreground">Пока ничего не выбрано</p>
           ) : (
             <ul className="space-y-2">
               {selectedItems.map((ing) => (
                 <li
                   key={ing!.id}
-                  className="flex items-center justify-between gap-2 rounded-xl bg-[#fff6ee] px-3 py-2"
+                  className="flex items-center justify-between gap-2 rounded-xl bg-soft px-3 py-2"
                 >
-                  <span className="text-sm text-[#2a1810]">
+                  <span className="text-sm text-foreground">
                     {ing!.emoji} {ing!.name}
                   </span>
                   <button
                     type="button"
-                    className="text-xs font-medium text-rose-700"
+                    className="text-xs font-medium text-rose-600 dark:text-rose-400"
                     onClick={() =>
                       dispatch({ type: "REMOVE_SELECTED", id: ing!.id })
                     }

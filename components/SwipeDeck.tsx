@@ -52,8 +52,8 @@ export function SwipeDeck({
 
   if (queue.length === 0) {
     return (
-      <div className="flex h-[315px] w-full max-w-[285px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#2a1810]/20 bg-white/40 px-4 text-center">
-        <p className="text-sm text-[#5c3d2e]">{emptyMessage}</p>
+      <div className="flex h-[315px] w-full max-w-[285px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-panel px-4 text-center">
+        <p className="text-sm text-muted-foreground">{emptyMessage}</p>
       </div>
     );
   }
@@ -84,7 +84,7 @@ export function SwipeDeck({
           type="button"
           variant="outline"
           size="default"
-          className="min-w-[96px] border-rose-300 bg-white/70 text-rose-700 hover:bg-rose-50"
+          className="min-w-[96px] border-rose-300/70 bg-panel text-rose-700 hover:bg-rose-50 dark:border-rose-500/40 dark:text-rose-300 dark:hover:bg-rose-950/40"
           onClick={() => queue[0] && handleSkip(queue[0])}
         >
           Пропуск

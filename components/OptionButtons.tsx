@@ -13,7 +13,7 @@ export function OptionButtons({ options, onSelect, title }: OptionButtonsProps) 
   return (
     <div className="flex w-full max-w-md flex-col gap-4">
       {title && (
-        <p className="text-center text-sm font-medium uppercase tracking-[0.2em] text-[#8a5a3b]">
+        <p className="text-center text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
           {title}
         </p>
       )}
@@ -27,17 +27,17 @@ export function OptionButtons({ options, onSelect, title }: OptionButtonsProps) 
             transition={{ delay: i * 0.06 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => onSelect(opt)}
-            className="group flex items-center gap-4 rounded-2xl border border-[#2a1810]/10 bg-white/70 px-5 py-4 text-left shadow-sm backdrop-blur transition hover:border-[#e07a3a]/50 hover:bg-white hover:shadow-md"
+            className="group flex items-center gap-4 rounded-2xl border border-border bg-panel px-5 py-4 text-left shadow-sm backdrop-blur transition hover:border-primary/50 hover:bg-soft hover:shadow-md"
           >
-            <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-[#ffe8d2] to-[#ffc48a] text-3xl transition group-hover:scale-105">
+            <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-chip text-3xl transition group-hover:scale-105">
               {opt.emoji}
             </span>
             <span className="flex flex-col">
-              <span className="font-display text-xl font-semibold text-[#2a1810]">
+              <span className="font-display text-xl font-semibold text-foreground">
                 {opt.label}
               </span>
               {opt.recipeHint && (
-                <span className="mt-0.5 text-sm text-[#5c3d2e]/70">
+                <span className="mt-0.5 text-sm text-muted-foreground">
                   {opt.recipeHint}
                 </span>
               )}

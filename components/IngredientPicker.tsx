@@ -48,20 +48,20 @@ export function IngredientPicker({
         return (
           <section
             key={cat}
-            className="overflow-hidden rounded-2xl border border-[#2a1810]/10 bg-white/60"
+            className="overflow-hidden rounded-2xl border border-border bg-panel"
           >
             <button
               type="button"
-              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#fff6ee]/80"
+              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-soft/80"
               onClick={() => toggleCategoryOpen(cat)}
               aria-expanded={isOpen}
             >
-              <span className="font-display text-base font-semibold text-[#2a1810]">
+              <span className="font-display text-base font-semibold text-foreground">
                 {CATEGORY_LABELS[cat]}
               </span>
-              <span className="flex items-center gap-2 text-xs text-[#5c3d2e]/70">
+              <span className="flex items-center gap-2 text-xs text-muted-foreground">
                 {selectedInCat > 0 && (
-                  <span className="rounded-md bg-[#e8a05c]/25 px-2 py-0.5 font-medium text-[#8a4b12]">
+                  <span className="rounded-md bg-primary/20 px-2 py-0.5 font-medium text-primary">
                     {selectedInCat}
                   </span>
                 )}
@@ -78,11 +78,11 @@ export function IngredientPicker({
             </button>
 
             {isOpen && (
-              <div className="border-t border-[#2a1810]/08 px-3 pb-3 pt-2">
+              <div className="border-t border-border px-3 pb-3 pt-2">
                 <div className="mb-2 flex justify-end">
                   <button
                     type="button"
-                    className="text-xs font-medium text-[#8a4b12] underline-offset-2 hover:underline"
+                    className="text-xs font-medium text-primary underline-offset-2 hover:underline"
                     onClick={() =>
                       onSetCategory(
                         items.map((i) => i.id),
@@ -103,17 +103,17 @@ export function IngredientPicker({
                           className={cn(
                             "flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 transition-colors",
                             checked
-                              ? "bg-[#fff0e0] ring-1 ring-[#e8a05c]/50"
-                              : "hover:bg-[#fff6ee]"
+                              ? "bg-chip ring-1 ring-primary/40"
+                              : "hover:bg-soft"
                           )}
                         >
                           <input
                             type="checkbox"
-                            className="h-4 w-4 shrink-0 rounded border-[#2a1810]/30 text-[#c06a1a] accent-[#c06a1a] focus:ring-[#c06a1a]/40"
+                            className="h-4 w-4 shrink-0 rounded border-border text-primary accent-primary focus:ring-primary/40"
                             checked={checked}
                             onChange={() => onToggle(ing.id)}
                           />
-                          <span className="text-sm text-[#2a1810]">
+                          <span className="text-sm text-foreground">
                             <span className="mr-1.5" aria-hidden>
                               {ing.emoji}
                             </span>

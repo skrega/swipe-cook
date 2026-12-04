@@ -13,13 +13,13 @@ export function ProgressBar({ step, total, label }: ProgressBarProps) {
 
   return (
     <div className="w-full max-w-md space-y-2">
-      <div className="flex items-center justify-between text-sm text-[#5c3d2e]/80">
+      <div className="flex items-center justify-between text-sm text-muted-foreground">
         <span>{label ?? "Прогресс"}</span>
-        <span className="font-medium">
+        <span className="font-medium text-foreground">
           шаг {Math.min(step, total)} из {total}
         </span>
       </div>
-      <Progress value={value} className="h-2.5 bg-[#2a1810]/10" />
+      <Progress value={value} className="h-2.5 bg-foreground/10" />
     </div>
   );
 }

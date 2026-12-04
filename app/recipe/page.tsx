@@ -99,16 +99,16 @@ export default function RecipePage() {
       </div>
 
       {state.recipeLoading && !recipe && (
-        <div className="flex flex-col items-center gap-3 py-16 text-[#5c3d2e]">
-          <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#e07a3a] border-t-transparent" />
-          <p className="font-display text-xl">Шеф собирает рецепт…</p>
-          <p className="text-sm text-[#5c3d2e]/75">{candidate.title}</p>
+        <div className="flex flex-col items-center gap-3 py-16 text-muted-foreground">
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+          <p className="font-display text-xl text-foreground">Шеф собирает рецепт…</p>
+          <p className="text-sm text-muted-foreground">{candidate.title}</p>
         </div>
       )}
 
       {state.recipeError && !recipe && (
         <div className="space-y-4 text-center">
-          <p className="text-rose-700">{state.recipeError}</p>
+          <p className="text-rose-700 dark:text-rose-400">{state.recipeError}</p>
           <Button type="button" onClick={retry}>
             Повторить
           </Button>
