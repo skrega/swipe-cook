@@ -8,134 +8,182 @@ import {
   useReducer,
   type ReactNode,
 } from "react";
-import { getAvailable, inferNextPhase, nodeToChainStep } from "./graph";
-import type {
-  CookAction,
-  CookSnapshot,
-  CookState,
-  Recipe,
-} from "./types";
+import { buildDishCandidates } from "./dishBuilder";
+import { getAllIngredients } from "./ingredients";
+import type { CookAction, CookState, Recipe } from "./types";
 
-const initialState: CookState = {
-  chain: [],
-  currentNodeId: null,
-  toppingsFromId: null,
-  phase: "ingredient",
-  sideIds: [],
-  toppingIds: [],
-  recipe: null,
-  recipeLoading: false,
-  recipeError: null,
-  history: [],
-};
-
-function snapshot(state: CookState): CookSnapshot {
-  const { history: _h, ...rest } = state;
-  return rest;
+function initialDeckIds(): string[] {
+  return getAllIngredients().map((i) => i.id);
 }
 
-function pushHistory(state: CookState, next: CookSnapshot): CookState {
-  return { ...next, history: [...state.history, snapshot(state)] };
+export const initialState: CookState = {
+  deckIds: [],
+  deckIndex: 0,
+  selectedIds: [],
+  skippedIds: [],
+  candidates: [],
+  recipes: {},
+  activeCandidateId: null,
+  recipeLoading: false,
+  recipeError: null,
+  candidatesError: null,
+  missingSuggestions: [],
+  phase: "swiping",
+};
+
+function createFreshState(): CookState {
+  return {
+    ...initialState,
+    deckIds: initialDeckIds(),
+  };
+}
+
+function clearDerived(state: CookState): Pick<
+  CookState,
+  | "candidates"
+  | "recipes"
+  | "activeCandidateId"
+  | "recipeLoading"
+  | "recipeError"
+  | "candidatesError"
+  | "missingSuggestions"
+> {
+  return {
+    candidates: [],
+    recipes: {},
+    activeCandidateId: null,
+    recipeLoading: false,
+    recipeError: null,
+    candidatesError: null,
+    missingSuggestions: [],
+  };
 }
 
 function cookReducer(state: CookState, action: CookAction): CookState {
   switch (action.type) {
     case "PICK_INGREDIENT": {
-      const step = nodeToChainStep(action.node);
-      const { history: _h, ...base } = initialState;
-      return pushHistory(state, {
-        ...base,
-        chain: [step],
-        currentNodeId: action.node.id,
-        phase: inferNextPhase(action.node),
-      });
-    }
-    case "PICK_METHOD": {
-      const step = nodeToChainStep(action.node);
-      const phase = inferNextPhase(action.node);
-      return pushHistory(state, {
-        ...snapshot(state),
-        chain: [...state.chain, step],
-        currentNodeId: action.node.id,
-        toppingsFromId:
-          phase === "side" ? action.node.id : state.toppingsFromId,
-        phase,
-        sideIds: phase === "side" ? [] : state.sideIds,
-        toppingIds: [],
-        recipe: null,
-        recipeLoading: false,
-        recipeError: null,
-      });
-    }
-    case "PICK_TOOL": {
-      const step = nodeToChainStep(action.node);
-      const phase = inferNextPhase(action.node);
-      return pushHistory(state, {
-        ...snapshot(state),
-        chain: [...state.chain, step],
-        currentNodeId: action.node.id,
-        toppingsFromId: action.node.id,
-        phase,
-        sideIds: [],
-        toppingIds: [],
-        recipe: null,
-        recipeLoading: false,
-        recipeError: null,
-      });
-    }
-    case "PICK_SIDE": {
-      if (state.sideIds.includes(action.node.id)) return state;
-      const step = nodeToChainStep(action.node);
-      return pushHistory(state, {
-        ...snapshot(state),
-        chain: [...state.chain, step],
-        sideIds: [...state.sideIds, action.node.id],
-      });
-    }
-    case "FINISH_SIDES": {
-      const fromId = state.toppingsFromId ?? state.currentNodeId;
-      const seasoning = fromId
-        ? getAvailable(fromId, "topping").filter(
-            (n) => !state.sideIds.includes(n.id)
-          )
-        : [];
-      // если специй нет — сразу к рецепту
-      if (seasoning.length === 0) {
-        return pushHistory(state, {
-          ...snapshot(state),
-          phase: "done",
-        });
+      if (state.selectedIds.includes(action.id)) {
+        return {
+          ...state,
+          deckIndex: Math.min(state.deckIndex + 1, state.deckIds.length),
+        };
       }
-      return pushHistory(state, {
-        ...snapshot(state),
-        phase: "toppings",
-        toppingIds: [],
-      });
+      return {
+        ...state,
+        ...clearDerived(state),
+        selectedIds: [...state.selectedIds, action.id],
+        deckIndex: Math.min(state.deckIndex + 1, state.deckIds.length),
+        phase: "swiping",
+      };
     }
-    case "PICK_TOPPING": {
-      if (state.toppingIds.includes(action.node.id)) return state;
-      const step = nodeToChainStep(action.node);
-      return pushHistory(state, {
-        ...snapshot(state),
-        chain: [...state.chain, step],
-        toppingIds: [...state.toppingIds, action.node.id],
-      });
+    case "SKIP_INGREDIENT": {
+      const skipped = state.skippedIds.includes(action.id)
+        ? state.skippedIds
+        : [...state.skippedIds, action.id];
+      return {
+        ...state,
+        skippedIds: skipped,
+        deckIndex: Math.min(state.deckIndex + 1, state.deckIds.length),
+      };
     }
-    case "SKIP_TOPPING":
-      return state;
-    case "FINISH_TOPPINGS":
-      return pushHistory(state, {
-        ...snapshot(state),
-        phase: "done",
-      });
+    case "REMOVE_SELECTED": {
+      const selectedIds = state.selectedIds.filter((id) => id !== action.id);
+      // вернуть карточку в оставшуюся колоду (сразу после текущего индекса)
+      let nextDeck = state.deckIds;
+      if (!state.deckIds.slice(state.deckIndex).includes(action.id)) {
+        nextDeck = [
+          ...state.deckIds.slice(0, state.deckIndex),
+          action.id,
+          ...state.deckIds.slice(state.deckIndex),
+        ];
+      }
+
+      return {
+        ...state,
+        ...clearDerived(state),
+        selectedIds,
+        skippedIds: state.skippedIds.filter((id) => id !== action.id),
+        deckIds: nextDeck,
+        phase: "swiping",
+      };
+    }
+    case "FINISH_SWIPING": {
+      if (state.selectedIds.length === 0) {
+        return {
+          ...state,
+          candidatesError: "Выбери хотя бы один продукт",
+          missingSuggestions: ["любой продукт из колоды"],
+          phase: "results",
+          candidates: [],
+        };
+      }
+      const { candidates, missingSuggestions } = buildDishCandidates(
+        state.selectedIds
+      );
+      return {
+        ...state,
+        ...clearDerived(state),
+        candidates,
+        missingSuggestions,
+        candidatesError:
+          candidates.length === 0
+            ? "Не удалось собрать полноценное блюдо из выбранного"
+            : null,
+        phase: "results",
+      };
+    }
+    case "SET_CANDIDATES":
+      return {
+        ...state,
+        candidates: action.candidates,
+        missingSuggestions: action.missingSuggestions,
+        candidatesError:
+          action.candidates.length === 0
+            ? "Не удалось собрать полноценное блюдо из выбранного"
+            : null,
+        recipes: {},
+        activeCandidateId: null,
+        recipeLoading: false,
+        recipeError: null,
+        phase: "results",
+      };
+    case "SET_CANDIDATES_ERROR":
+      return {
+        ...state,
+        candidates: [],
+        candidatesError: action.error,
+        missingSuggestions: action.missingSuggestions ?? [],
+        recipes: {},
+        activeCandidateId: null,
+        phase: "results",
+      };
+    case "SELECT_CANDIDATE":
+      return {
+        ...state,
+        activeCandidateId: action.id,
+        recipeError: null,
+        phase: "recipe",
+      };
     case "SET_RECIPE_LOADING":
-      return { ...state, recipeLoading: true, recipeError: null, recipe: null };
+      return {
+        ...state,
+        recipeLoading: true,
+        recipeError: null,
+      };
     case "SET_RECIPE":
       return {
         ...state,
         recipeLoading: false,
-        recipe: action.recipe,
         recipeError: null,
+        recipes: {
+          ...state.recipes,
+          [action.candidateId]: {
+            ...action.recipe,
+            candidateId: action.candidateId,
+          },
+        },
+        activeCandidateId: action.candidateId,
+        phase: "recipe",
       };
     case "SET_RECIPE_ERROR":
       return {
@@ -143,19 +191,28 @@ function cookReducer(state: CookState, action: CookAction): CookState {
         recipeLoading: false,
         recipeError: action.error,
       };
-    case "GO_BACK": {
-      if (state.history.length === 0) return state;
-      const prev = state.history[state.history.length - 1];
+    case "CLEAR_RECIPES":
       return {
-        ...prev,
-        history: state.history.slice(0, -1),
-        recipe: null,
+        ...state,
+        ...clearDerived(state),
+        phase: state.phase === "recipe" ? "results" : state.phase,
+      };
+    case "GO_BACK_TO_SWIPES":
+      return {
+        ...state,
+        ...clearDerived(state),
+        phase: "swiping",
+      };
+    case "GO_BACK_TO_RESULTS":
+      return {
+        ...state,
+        activeCandidateId: null,
         recipeLoading: false,
         recipeError: null,
+        phase: "results",
       };
-    }
     case "RESET":
-      return initialState;
+      return createFreshState();
     default:
       return state;
   }
@@ -164,19 +221,20 @@ function cookReducer(state: CookState, action: CookAction): CookState {
 type CookContextValue = {
   state: CookState;
   dispatch: React.Dispatch<CookAction>;
-  setRecipe: (recipe: Recipe) => void;
+  setRecipe: (recipe: Recipe, candidateId: string) => void;
 };
 
 const CookContext = createContext<CookContextValue | null>(null);
 
 export function CookProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(cookReducer, initialState);
+  const [state, dispatch] = useReducer(cookReducer, undefined, createFreshState);
 
   const value = useMemo<CookContextValue>(
     () => ({
       state,
       dispatch,
-      setRecipe: (recipe: Recipe) => dispatch({ type: "SET_RECIPE", recipe }),
+      setRecipe: (recipe: Recipe, candidateId: string) =>
+        dispatch({ type: "SET_RECIPE", recipe, candidateId }),
     }),
     [state]
   );
@@ -191,5 +249,3 @@ export function useCook() {
   }
   return ctx;
 }
-
-export { initialState };

@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
-import type { ChainStep, Recipe } from "@/lib/types";
+import { estimateNutrition } from "@/lib/dishBuilder";
+import { getIngredient } from "@/lib/ingredients";
+import { buildFallbackRecipe } from "@/lib/recipeFallback";
+import type { DishCandidate, Recipe } from "@/lib/types";
 
 export const runtime = "nodejs";
 
@@ -11,78 +14,21 @@ function getClient() {
   });
 }
 
-function buildFallbackRecipe(chain: ChainStep[]): Recipe {
-  const ingredient = chain.find((c) => c.type === "ingredient");
-  const method = [...chain].reverse().find((c) => c.type === "method");
-  const tool = chain.find((c) => c.type === "tool");
-  const toppings = chain.filter((c) => c.type === "topping");
-
-  const titleParts = [
-    method?.label,
-    ingredient?.label,
-    tool ? `на ${tool.label.toLowerCase()}` : null,
-  ].filter(Boolean);
-
-  const title =
-    titleParts.length > 0
-      ? titleParts.join(" · ")
-      : "Домашнее блюдо по твоей цепочке";
-
-  const ingredients = [
-    ...(ingredient
-      ? [{ name: ingredient.label, grams: ingredient.id === "egg" ? 120 : 300 }]
-      : []),
-    ...toppings.map((t) => ({
-      name: t.label,
-      grams:
-        t.id.startsWith("top_") &&
-        [
-          "top_soy",
-          "top_herbs",
-          "top_paprika",
-          "top_rosemary",
-          "top_ginger",
-          "top_garlic",
-        ].includes(t.id)
-          ? 20
-          : 100,
-    })),
-    { name: "Соль", grams: 5 },
-    { name: "Растительное масло", grams: 15 },
-  ];
-
-  const toolHint = tool?.label ?? "удобной посуде";
-  const methodHint = method?.label?.toLowerCase() ?? "приготовь";
-  const toppingList =
-    toppings.length > 0
-      ? toppings.map((t) => t.label.toLowerCase()).join(", ")
-      : "специи по вкусу";
-
-  const steps = [
-    `Подготовь ${ingredient?.label.toLowerCase() ?? "основу"}: промой и нарежь удобными кусками.`,
-    `Разогрей ${toolHint.toLowerCase()} и добавь немного масла.`,
-    `${methodHint.charAt(0).toUpperCase() + methodHint.slice(1)} основу до готовности, ориентируясь на текстуру.`,
-    `Добавь ${toppingList} и перемешай, чтобы вкусы соединились.`,
-    `Попробуй на соль, при необходимости доведи до вкуса.`,
-    `Разложи на две порции и подавай сразу.`,
-  ];
-
-  const kcalBase = ingredient?.kcal ?? 150;
-  const toppingsKcal = toppings.reduce((sum, t) => sum + (t.kcal ?? 40), 0);
-  const kcalPerPortion = Math.round((kcalBase * 3 + toppingsKcal) / 2);
-
-  return {
-    title,
-    ingredients,
-    steps,
-    timeMin: tool?.id === "tool_oven" ? 45 : tool?.id === "boil_pot" ? 40 : 25,
-    kcalPerPortion,
-    fallback: true,
-    kcalSource: "computed",
-  };
+function isValidCandidate(raw: unknown): raw is DishCandidate {
+  if (!raw || typeof raw !== "object") return false;
+  const c = raw as DishCandidate;
+  return (
+    typeof c.id === "string" &&
+    typeof c.title === "string" &&
+    Array.isArray(c.ingredients) &&
+    c.ingredients.length > 0 &&
+    typeof c.method === "string" &&
+    c.roles != null &&
+    typeof c.roles === "object"
+  );
 }
 
-function extractJson(text: string): Recipe {
+function extractJson(text: string): unknown {
   const trimmed = text.trim();
   const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/);
   const raw = fenced ? fenced[1].trim() : trimmed;
@@ -91,26 +37,103 @@ function extractJson(text: string): Recipe {
   if (start === -1 || end === -1) {
     throw new Error("No JSON object in model response");
   }
-  const parsed = JSON.parse(raw.slice(start, end + 1)) as Recipe;
+  return JSON.parse(raw.slice(start, end + 1));
+}
+
+function parseRecipe(raw: unknown, candidate: DishCandidate): Recipe {
+  if (!raw || typeof raw !== "object") {
+    throw new Error("Invalid recipe shape");
+  }
+  const parsed = raw as Partial<Recipe>;
   if (
     !parsed.title ||
     !Array.isArray(parsed.ingredients) ||
-    !Array.isArray(parsed.steps)
+    parsed.ingredients.length === 0 ||
+    !Array.isArray(parsed.steps) ||
+    parsed.steps.length < 3
   ) {
     throw new Error("Invalid recipe shape");
   }
+
+  const ingredients = parsed.ingredients.map((i) => ({
+    name: String(i?.name ?? ""),
+    grams: Number(i?.grams) || 0,
+  }));
+
+  if (ingredients.some((i) => !i.name || i.grams <= 0)) {
+    throw new Error("Invalid ingredient grams");
+  }
+
+  const steps = parsed.steps.map(String).filter(Boolean);
+  if (steps.length < 3) throw new Error("Too few steps");
+
+  const nutrition = estimateNutrition(candidate.ingredients, 2);
+
   return {
     title: String(parsed.title),
-    ingredients: parsed.ingredients.map((i) => ({
-      name: String(i.name),
-      grams: Number(i.grams) || 0,
-    })),
-    steps: parsed.steps.map(String),
+    description:
+      typeof parsed.description === "string" && parsed.description
+        ? parsed.description
+        : candidate.description,
+    ingredients,
+    steps,
     timeMin: Number(parsed.timeMin) || 30,
-    kcalPerPortion: Number(parsed.kcalPerPortion) || 400,
+    servings: Number(parsed.servings) || 2,
+    kcalPerPortion: Number(parsed.kcalPerPortion) || nutrition.kcalPerPortion,
+    proteinPerPortion:
+      Number(parsed.proteinPerPortion) || nutrition.proteinPerPortion,
+    fatPerPortion: Number(parsed.fatPerPortion) || nutrition.fatPerPortion,
+    carbsPerPortion:
+      Number(parsed.carbsPerPortion) || nutrition.carbsPerPortion,
+    method:
+      typeof parsed.method === "string" && parsed.method
+        ? parsed.method
+        : candidate.methodLabel,
     kcalSource: "llm",
     fallback: false,
+    candidateId: candidate.id,
   };
+}
+
+function buildPrompt(candidate: DishCandidate): string {
+  const lines = candidate.ingredients.map((id) => {
+    const ing = getIngredient(id);
+    if (!ing) return `- ${id}`;
+    return `- ${ing.name} (${ing.emoji}): роли ${ing.roles.join(", ")}; ${ing.kcalPer100g} ккал/100г; Б ${ing.proteinPer100g} / Ж ${ing.fatPer100g} / У ${ing.carbsPer100g}`;
+  });
+
+  return `Ты — шеф-повар. Составь подробный рецепт для уже подобранного блюда.
+Не меняй набор продуктов и не добавляй продукты, которых нет в списке (кроме соли, воды, масла).
+
+Кандидат блюда:
+Название: ${candidate.title}
+Тип: ${candidate.type}
+Способ: ${candidate.methodLabel} (${candidate.method})
+Состав:
+${lines.join("\n")}
+Роли: main=${candidate.roles.main.join(",")}; garnish=${candidate.roles.garnish.join(",")}; vegetables=${candidate.roles.vegetables.join(",")}; dairy=${candidate.roles.dairy.join(",")}; sauce=${candidate.roles.sauce.join(",")}; seasoning=${candidate.roles.seasoning.join(",")}
+
+Требования:
+- 2 порции
+- точные граммовки
+- 5–8 пошаговых инструкций под способ «${candidate.methodLabel}»
+- время, калорийность и БЖУ на порцию
+- краткое описание (1–2 предложения)
+
+Верни строго JSON:
+{
+  "title": string,
+  "description": string,
+  "ingredients": [{"name": string, "grams": number}],
+  "steps": string[],
+  "timeMin": number,
+  "servings": number,
+  "kcalPerPortion": number,
+  "proteinPerPortion": number,
+  "fatPerPortion": number,
+  "carbsPerPortion": number,
+  "method": string
+}`;
 }
 
 export async function POST(req: Request) {
@@ -123,49 +146,46 @@ export async function POST(req: Request) {
     );
   }
 
-  let chain: ChainStep[] = [];
-
+  let body: { candidate?: unknown };
   try {
-    const body = await req.json();
-    chain = Array.isArray(body?.chain) ? body.chain : [];
+    body = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  if (chain.length === 0) {
-    return NextResponse.json({ error: "Empty chain" }, { status: 400 });
+  if (!isValidCandidate(body?.candidate)) {
+    return NextResponse.json(
+      { error: "Invalid candidate payload" },
+      { status: 400 }
+    );
   }
 
-  const prompt = `Ты — шеф-повар. Составь пошаговый рецепт на основе выбранной цепочки.
-Цепочка: ${chain.map((c) => c.label).join(" → ")}
-Подсказки: ${chain.map((c) => c.recipeHint).filter(Boolean).join("; ")}
-Требования: название блюда; ингредиенты с граммовками на 2 порции; 5–7 шагов, каждый — одно действие; общее время (мин) и примерная калорийность на порцию; если цепочка противоречива — логично скорректируй и укажи это.
-Верни строго JSON: { "title": string, "ingredients": [{"name": string, "grams": number}], "steps": string[], "timeMin": number, "kcalPerPortion": number }`;
+  const candidate: DishCandidate = body.candidate;
 
   if (!process.env.GEMINI_API_KEY) {
-    return NextResponse.json(buildFallbackRecipe(chain));
+    return NextResponse.json(buildFallbackRecipe(candidate));
   }
 
   try {
     const client = getClient();
     const completion = await client.chat.completions.create({
-      // gemini-2.5-flash недоступен новым ключам (404) → рекомендованный Google replacement
       model: "gemini-3.5-flash-lite",
-      temperature: 0.7,
+      temperature: 0.6,
       response_format: { type: "json_object" },
       messages: [
         {
           role: "system",
-          content: "Ты шеф-повар. Отвечай только валидным JSON без markdown.",
+          content:
+            "Ты шеф-повар. Отвечай только валидным JSON без markdown. Не добавляй продукты вне списка (кроме соли, воды, масла).",
         },
-        { role: "user", content: prompt },
+        { role: "user", content: buildPrompt(candidate) },
       ],
     });
 
     const content = completion.choices[0]?.message?.content;
     if (!content) throw new Error("Empty model response");
 
-    const recipe = extractJson(content);
+    const recipe = parseRecipe(extractJson(content), candidate);
     return NextResponse.json(recipe);
   } catch (err) {
     if (process.env.NODE_ENV === "development") {
@@ -174,6 +194,6 @@ export async function POST(req: Request) {
     } else {
       console.error("recipe generation failed:", err);
     }
-    return NextResponse.json(buildFallbackRecipe(chain));
+    return NextResponse.json(buildFallbackRecipe(candidate));
   }
 }

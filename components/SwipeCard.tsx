@@ -1,16 +1,16 @@
 "use client";
 
 import { motion, type PanInfo, useMotionValue, useTransform } from "framer-motion";
-import type { GraphNode } from "@/lib/types";
+import type { SwipeableItem } from "@/lib/types";
 
-const SWIPE_THRESHOLD = 70;
+const SWIPE_THRESHOLD = 90;
 
 type SwipeCardProps = {
-  node: GraphNode;
+  node: SwipeableItem;
   active: boolean;
   exitDir?: number;
-  onPick: (node: GraphNode) => void;
-  onSkip: (node: GraphNode) => void;
+  onPick: (node: SwipeableItem) => void;
+  onSkip: (node: SwipeableItem) => void;
 };
 
 export function SwipeCard({
@@ -56,40 +56,40 @@ export function SwipeCard({
       }}
       whileDrag={{ cursor: "grabbing" }}
     >
-      <div className="relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/40 bg-gradient-to-br from-[#fff8f0] via-[#ffe8d2] to-[#ffd4a8] shadow-[0_12px_30px_-12px_rgba(120,50,20,0.45)]">
+      <div className="relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/40 bg-gradient-to-br from-[#fff8f0] via-[#ffe8d2] to-[#ffd4a8] shadow-[0_16px_40px_-14px_rgba(120,50,20,0.45)]">
         <motion.div
-          className="pointer-events-none absolute left-2.5 top-2.5 rounded-md border border-emerald-500 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-600"
+          className="pointer-events-none absolute left-3 top-3 rounded-md border border-emerald-500 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-emerald-600"
           style={{ opacity: likeOpacity }}
         >
           Беру
         </motion.div>
         <motion.div
-          className="pointer-events-none absolute right-2.5 top-2.5 rounded-md border border-rose-500 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-rose-600"
+          className="pointer-events-none absolute right-3 top-3 rounded-md border border-rose-500 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-rose-600"
           style={{ opacity: skipOpacity }}
         >
           Пропуск
         </motion.div>
 
-        <div className="flex flex-1 flex-col items-center justify-center gap-1.5 px-3 pb-5 pt-7">
-          <span className="text-4xl drop-shadow-sm" aria-hidden>
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 px-4 pb-7 pt-10">
+          <span className="text-6xl drop-shadow-sm" aria-hidden>
             {node.emoji}
           </span>
-          <h2 className="font-display text-lg font-semibold tracking-tight text-[#2a1810]">
+          <h2 className="font-display text-2xl font-semibold tracking-tight text-[#2a1810]">
             {node.label}
           </h2>
           {node.kcal != null && (
-            <p className="rounded-full bg-[#2a1810]/8 px-2 py-0.5 text-[10px] text-[#5c3d2e]/75">
+            <p className="rounded-full bg-[#2a1810]/8 px-2.5 py-0.5 text-xs text-[#5c3d2e]">
               ~{node.kcal} ккал / 100 г
             </p>
           )}
           {node.recipeHint && (
-            <p className="max-w-[10rem] text-center text-[10px] leading-snug text-[#5c3d2e]/80">
+            <p className="max-w-[14rem] text-center text-xs leading-snug text-[#5c3d2e]/80">
               {node.recipeHint}
             </p>
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#2a1810]/10 bg-white/40 px-3 py-1.5 text-[9px] font-medium uppercase tracking-wider text-[#5c3d2e]/70">
+        <div className="flex items-center justify-between border-t border-[#2a1810]/10 bg-white/40 px-4 py-2 text-[11px] font-medium uppercase tracking-wider text-[#5c3d2e]/70">
           <span>← пропуск</span>
           <span>взять →</span>
         </div>

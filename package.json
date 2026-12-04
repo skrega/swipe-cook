@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "check:graph": "tsx scripts/validate-graph.ts"
+    "check:graph": "tsx scripts/validate-graph.ts",
+    "check:ingredients": "tsx scripts/validate-ingredients.ts",
+    "test:dishes": "tsx scripts/test-dish-builder.ts",
+    "check": "npm run check:graph && npm run check:ingredients && npm run test:dishes"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

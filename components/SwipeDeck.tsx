@@ -1,17 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { SwipeCard } from "./SwipeCard";
 import { Button } from "@/components/ui/button";
-import type { GraphNode } from "@/lib/types";
+import type { SwipeableItem } from "@/lib/types";
 
 type SwipeDeckProps = {
-  nodes: GraphNode[];
-  onPick: (node: GraphNode) => void;
-  onSkip?: (node: GraphNode) => void;
+  nodes: SwipeableItem[];
+  onPick: (node: SwipeableItem) => void;
+  onSkip?: (node: SwipeableItem) => void;
   onExhausted?: () => void;
   emptyMessage?: string;
+  deckKey?: string;
 };
 
 export function SwipeDeck({
@@ -20,23 +21,30 @@ export function SwipeDeck({
   onSkip,
   onExhausted,
   emptyMessage = "Карточки закончились",
+  deckKey,
 }: SwipeDeckProps) {
   const [queue, setQueue] = useState(nodes);
   const [exitDir, setExitDir] = useState(1);
 
-  const removeTop = (node: GraphNode) => {
+  useEffect(() => {
+    setQueue(nodes);
+    // синхронизация только при смене колоды (reset / возврат карточки)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deckKey]);
+
+  const removeTop = (node: SwipeableItem) => {
     const remaining = queue.filter((n) => n.id !== node.id);
     setQueue(remaining);
     if (remaining.length === 0) onExhausted?.();
   };
 
-  const handlePick = (node: GraphNode) => {
+  const handlePick = (node: SwipeableItem) => {
     setExitDir(1);
     onPick(node);
     removeTop(node);
   };
 
-  const handleSkip = (node: GraphNode) => {
+  const handleSkip = (node: SwipeableItem) => {
     setExitDir(-1);
     onSkip?.(node);
     removeTop(node);
@@ -44,8 +52,8 @@ export function SwipeDeck({
 
   if (queue.length === 0) {
     return (
-      <div className="flex h-[210px] w-full max-w-[190px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#2a1810]/20 bg-white/40 px-3 text-center">
-        <p className="text-xs text-[#5c3d2e]">{emptyMessage}</p>
+      <div className="flex h-[315px] w-full max-w-[285px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#2a1810]/20 bg-white/40 px-4 text-center">
+        <p className="text-sm text-[#5c3d2e]">{emptyMessage}</p>
       </div>
     );
   }
@@ -53,8 +61,8 @@ export function SwipeDeck({
   const visible = queue.slice(0, 2);
 
   return (
-    <div className="flex w-full max-w-[190px] flex-col items-center gap-3">
-      <div className="relative h-[210px] w-full">
+    <div className="flex w-full max-w-[285px] flex-col items-center gap-4">
+      <div className="relative h-[315px] w-full">
         <AnimatePresence mode="popLayout">
           {visible
             .map((node, index) => (
@@ -71,20 +79,20 @@ export function SwipeDeck({
         </AnimatePresence>
       </div>
 
-      <div className="flex w-full items-center justify-center gap-2">
+      <div className="flex w-full items-center justify-center gap-3">
         <Button
           type="button"
           variant="outline"
-          size="sm"
-          className="min-w-[72px] border-rose-300 bg-white/70 text-rose-700 hover:bg-rose-50"
+          size="default"
+          className="min-w-[96px] border-rose-300 bg-white/70 text-rose-700 hover:bg-rose-50"
           onClick={() => queue[0] && handleSkip(queue[0])}
         >
           Пропуск
         </Button>
         <Button
           type="button"
-          size="sm"
-          className="min-w-[72px] bg-emerald-600 hover:bg-emerald-700"
+          size="default"
+          className="min-w-[96px] bg-emerald-600 hover:bg-emerald-700"
           onClick={() => queue[0] && handlePick(queue[0])}
         >
           Беру

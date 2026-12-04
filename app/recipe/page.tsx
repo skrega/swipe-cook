@@ -1,40 +1,59 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { BackButton } from "@/components/BackButton";
 import { RecipeView } from "@/components/RecipeView";
-import { ProgressBar } from "@/components/ProgressBar";
 import { Button } from "@/components/ui/button";
 import { useCook } from "@/lib/store";
 
 export default function RecipePage() {
   const router = useRouter();
   const { state, dispatch } = useCook();
-  const fetched = useRef(false);
+  const fetchedFor = useRef<string | null>(null);
+
+  const candidate =
+    state.candidates.find((c) => c.id === state.activeCandidateId) ?? null;
+  const recipe = state.activeCandidateId
+    ? state.recipes[state.activeCandidateId] ?? null
+    : null;
 
   useEffect(() => {
-    if (state.chain.length === 0) {
-      router.replace("/");
+    if (!state.activeCandidateId || !candidate) {
+      if (state.candidates.length > 0) {
+        router.replace("/results");
+      } else {
+        router.replace("/");
+      }
     }
-  }, [state.chain.length, router]);
+  }, [
+    state.activeCandidateId,
+    state.candidates.length,
+    candidate,
+    router,
+  ]);
 
   useEffect(() => {
-    if (state.chain.length === 0 || fetched.current) return;
-    if (state.recipe || state.recipeLoading) return;
+    if (!candidate) return;
+    if (recipe || state.recipeLoading) return;
+    if (fetchedFor.current === candidate.id) return;
 
-    fetched.current = true;
+    fetchedFor.current = candidate.id;
     dispatch({ type: "SET_RECIPE_LOADING" });
 
     fetch("/api/recipe", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chain: state.chain }),
+      body: JSON.stringify({ candidate }),
     })
       .then(async (res) => {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Ошибка генерации");
-        dispatch({ type: "SET_RECIPE", recipe: data });
+        dispatch({
+          type: "SET_RECIPE",
+          recipe: data,
+          candidateId: candidate.id,
+        });
       })
       .catch((err: Error) => {
         dispatch({
@@ -42,82 +61,85 @@ export default function RecipePage() {
           error: err.message || "Не удалось получить рецепт",
         });
       });
-  }, [state.chain, state.recipe, state.recipeLoading, dispatch]);
+  }, [candidate, recipe, state.recipeLoading, dispatch]);
 
-  if (state.chain.length === 0) return null;
+  if (!candidate) return null;
 
-  const chainLine = state.chain.map((c) => `${c.emoji} ${c.label}`).join(" → ");
+  const retry = () => {
+    fetchedFor.current = null;
+    dispatch({ type: "SET_RECIPE_LOADING" });
+    fetch("/api/recipe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ candidate }),
+    })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Ошибка");
+        dispatch({
+          type: "SET_RECIPE",
+          recipe: data,
+          candidateId: candidate.id,
+        });
+      })
+      .catch((err: Error) => {
+        dispatch({ type: "SET_RECIPE_ERROR", error: err.message });
+      });
+  };
 
   return (
     <div className="flex w-full flex-col items-center gap-6">
       <div className="flex w-full max-w-lg flex-col gap-3">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="w-fit"
+        <BackButton
           onClick={() => {
-            fetched.current = false;
-            dispatch({ type: "GO_BACK" });
-            router.push("/build");
+            dispatch({ type: "GO_BACK_TO_RESULTS" });
+            router.push("/results");
           }}
-        >
-          ← Назад
-        </Button>
-        <ProgressBar step={5} total={5} label="Рецепт" />
+        />
       </div>
 
-      <div className="w-full max-w-lg rounded-2xl border border-[#2a1810]/8 bg-white/50 px-4 py-3 text-center text-sm text-[#5c3d2e]">
-        {chainLine}
-      </div>
-
-      {state.recipeLoading && (
+      {state.recipeLoading && !recipe && (
         <div className="flex flex-col items-center gap-3 py-16 text-[#5c3d2e]">
           <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#e07a3a] border-t-transparent" />
           <p className="font-display text-xl">Шеф собирает рецепт…</p>
+          <p className="text-sm text-[#5c3d2e]/75">{candidate.title}</p>
         </div>
       )}
 
-      {state.recipeError && !state.recipe && (
+      {state.recipeError && !recipe && (
         <div className="space-y-4 text-center">
           <p className="text-rose-700">{state.recipeError}</p>
-          <Button
-            type="button"
-            onClick={() => {
-              fetched.current = false;
-              dispatch({ type: "SET_RECIPE_LOADING" });
-              fetch("/api/recipe", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ chain: state.chain }),
-              })
-                .then(async (res) => {
-                  const data = await res.json();
-                  if (!res.ok) throw new Error(data.error || "Ошибка");
-                  dispatch({ type: "SET_RECIPE", recipe: data });
-                })
-                .catch((err: Error) => {
-                  dispatch({ type: "SET_RECIPE_ERROR", error: err.message });
-                });
-            }}
-          >
+          <Button type="button" onClick={retry}>
             Повторить
           </Button>
         </div>
       )}
 
-      {state.recipe && <RecipeView recipe={state.recipe} />}
+      {recipe && <RecipeView recipe={recipe} />}
 
       <div className="flex w-full max-w-lg gap-3 pt-2">
-        <Link
-          href="/"
-          onClick={() => dispatch({ type: "RESET" })}
+        <Button
+          type="button"
+          variant="outline"
           className="flex-1"
+          onClick={() => {
+            dispatch({ type: "GO_BACK_TO_RESULTS" });
+            router.push("/results");
+          }}
         >
-          <Button variant="outline" className="w-full" type="button">
-            Заново
-          </Button>
-        </Link>
+          К вариантам
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className="flex-1"
+          onClick={() => {
+            dispatch({ type: "RESET" });
+            router.push("/");
+          }}
+        >
+          Заново
+        </Button>
       </div>
     </div>
   );

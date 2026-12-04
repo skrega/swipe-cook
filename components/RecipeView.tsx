@@ -9,6 +9,8 @@ type RecipeViewProps = {
 };
 
 export function RecipeView({ recipe }: RecipeViewProps) {
+  const servings = recipe.servings || 2;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -17,8 +19,8 @@ export function RecipeView({ recipe }: RecipeViewProps) {
     >
       {(recipe.fallback || recipe.kcalSource === "computed") && (
         <p className="rounded-xl border border-amber-300/60 bg-amber-50 px-4 py-2 text-sm text-amber-900">
-          Сгенерировано без LLM (fallback). Проверьте GEMINI_API_KEY и логи
-          сервера в dev-режиме.
+          Рецепт собран локально (fallback). Проверьте GEMINI_API_KEY, если нужна
+          генерация через модель.
         </p>
       )}
 
@@ -27,6 +29,9 @@ export function RecipeView({ recipe }: RecipeViewProps) {
           <CardTitle className="font-display text-3xl leading-tight">
             {recipe.title}
           </CardTitle>
+          {recipe.description && (
+            <p className="text-sm text-white/85">{recipe.description}</p>
+          )}
           <div className="flex flex-wrap gap-3 text-sm text-white/85">
             <span className="rounded-full bg-white/15 px-3 py-1">
               ⏱ {recipe.timeMin} мин
@@ -34,8 +39,24 @@ export function RecipeView({ recipe }: RecipeViewProps) {
             <span className="rounded-full bg-white/15 px-3 py-1">
               🔥 ~{recipe.kcalPerPortion} ккал / порция
             </span>
-            <span className="rounded-full bg-white/15 px-3 py-1">2 порции</span>
+            <span className="rounded-full bg-white/15 px-3 py-1">
+              {servings} порции
+            </span>
+            {recipe.method && (
+              <span className="rounded-full bg-white/15 px-3 py-1">
+                {recipe.method}
+              </span>
+            )}
           </div>
+          {(recipe.proteinPerPortion != null ||
+            recipe.fatPerPortion != null ||
+            recipe.carbsPerPortion != null) && (
+            <p className="text-sm text-white/80">
+              Б {recipe.proteinPerPortion ?? "—"} г · Ж{" "}
+              {recipe.fatPerPortion ?? "—"} г · У {recipe.carbsPerPortion ?? "—"}{" "}
+              г на порцию
+            </p>
+          )}
         </CardHeader>
 
         <CardContent className="space-y-8 pt-6">

@@ -5,7 +5,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Swipe & Cook",
   description:
-    "Tinder для еды с деревом решений — свайпай ингредиенты и получай рецепт",
+    "Tinder для продуктов — свайпай ингредиенты и получай варианты блюд",
 };
 
 export default function RootLayout({
@@ -23,7 +23,7 @@ export default function RootLayout({
                 Swipe & Cook
               </p>
               <p className="mt-1 text-sm text-[#5c3d2e]/75">
-                свайпай · выбирай · готовь
+                свайпай продукты · собирай блюда
               </p>
             </header>
             <main className="flex flex-1 flex-col items-center">{children}</main>
