@@ -19,7 +19,7 @@ export type Graph = {
   };
 };
 
-/** Карточка для свайп-колоды (совместима с GraphNode и Ingredient). */
+/** Карточка для свайп-колоды. */
 export type SwipeableItem = {
   id: string;
   label: string;
@@ -28,6 +28,8 @@ export type SwipeableItem = {
   recipeHint?: string;
   type?: string;
 };
+
+export type SelectionMode = "list" | "cards";
 
 export type IngredientRole =
   | "protein"
@@ -141,9 +143,10 @@ export type ChainStep = {
 /** @deprecated legacy build wizard phase */
 export type BuildPhase = "method" | "tool" | "side" | "toppings" | "done";
 
-export type AppPhase = "swiping" | "review" | "results" | "recipe";
+export type AppPhase = "mode" | "selecting" | "results" | "recipe";
 
 export type CookState = {
+  selectionMode: SelectionMode | null;
   deckIds: string[];
   deckIndex: number;
   selectedIds: string[];
@@ -159,10 +162,15 @@ export type CookState = {
 };
 
 export type CookAction =
+  | { type: "SET_MODE"; mode: SelectionMode }
+  | { type: "CLEAR_MODE" }
+  | { type: "TOGGLE_INGREDIENT"; id: string }
+  | { type: "SET_CATEGORY"; categoryIds: string[]; selected: boolean }
+  | { type: "CLEAR_SELECTION" }
   | { type: "PICK_INGREDIENT"; id: string }
   | { type: "SKIP_INGREDIENT"; id: string }
   | { type: "REMOVE_SELECTED"; id: string }
-  | { type: "FINISH_SWIPING" }
+  | { type: "BUILD_DISHES" }
   | { type: "SET_CANDIDATES"; candidates: DishCandidate[]; missingSuggestions: string[] }
   | { type: "SET_CANDIDATES_ERROR"; error: string; missingSuggestions?: string[] }
   | { type: "SELECT_CANDIDATE"; id: string }
@@ -170,6 +178,6 @@ export type CookAction =
   | { type: "SET_RECIPE"; recipe: Recipe; candidateId: string }
   | { type: "SET_RECIPE_ERROR"; error: string }
   | { type: "CLEAR_RECIPES" }
-  | { type: "GO_BACK_TO_SWIPES" }
+  | { type: "GO_BACK_TO_SELECT" }
   | { type: "GO_BACK_TO_RESULTS" }
   | { type: "RESET" };

@@ -14,12 +14,15 @@ export default function ResultsPage() {
   const { state, dispatch } = useCook();
 
   useEffect(() => {
-    if (state.phase === "swiping" && state.candidates.length === 0) {
+    if (
+      (state.phase === "selecting" || state.phase === "mode") &&
+      state.candidates.length === 0
+    ) {
       if (state.selectedIds.length === 0) {
         router.replace("/");
         return;
       }
-      dispatch({ type: "FINISH_SWIPING" });
+      dispatch({ type: "BUILD_DISHES" });
     }
   }, [
     state.phase,
@@ -45,7 +48,7 @@ export default function ResultsPage() {
       <div className="flex w-full max-w-lg flex-col gap-3">
         <BackButton
           onClick={() => {
-            dispatch({ type: "GO_BACK_TO_SWIPES" });
+            dispatch({ type: "GO_BACK_TO_SELECT" });
             router.push("/");
           }}
         />
@@ -78,7 +81,7 @@ export default function ResultsPage() {
             type="button"
             variant="outline"
             onClick={() => {
-              dispatch({ type: "GO_BACK_TO_SWIPES" });
+              dispatch({ type: "GO_BACK_TO_SELECT" });
               router.push("/");
             }}
           >

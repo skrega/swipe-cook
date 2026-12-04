@@ -2,8 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { SwipeDeck } from "@/components/SwipeDeck";
+import { IngredientPicker } from "@/components/IngredientPicker";
+import { ModePicker } from "@/components/ModePicker";
 import { ProgressBar } from "@/components/ProgressBar";
+import { SwipeDeck } from "@/components/SwipeDeck";
 import { Button } from "@/components/ui/button";
 import { getIngredient, toSwipeable } from "@/lib/ingredients";
 import { useCook } from "@/lib/store";
@@ -23,14 +25,87 @@ export default function HomePage() {
   }, [state.deckIds, state.deckIndex]);
 
   const selectedItems = useMemo(() => {
-    return state.selectedIds
-      .map((id) => getIngredient(id))
-      .filter(Boolean);
+    return state.selectedIds.map((id) => getIngredient(id)).filter(Boolean);
   }, [state.selectedIds]);
 
+  const count = state.selectedIds.length;
+
+  const handleBuild = () => {
+    dispatch({ type: "BUILD_DISHES" });
+    router.push("/results");
+  };
+
+  if (!state.selectionMode || state.phase === "mode") {
+    return (
+      <ModePicker
+        onSelect={(mode) => dispatch({ type: "SET_MODE", mode })}
+      />
+    );
+  }
+
+  if (state.selectionMode === "list") {
+    return (
+      <div className="flex w-full flex-col gap-5 pb-24">
+        <div className="flex items-start justify-between gap-3">
+          <div className="text-center sm:text-left">
+            <h1 className="font-display text-2xl font-semibold text-[#2a1810]">
+              Что есть на кухне?
+            </h1>
+            <p className="mt-1 text-sm text-[#5c3d2e]/75">
+              Отметь продукты по категориям
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="shrink-0 text-[#8a4b12]"
+            onClick={() => dispatch({ type: "CLEAR_MODE" })}
+          >
+            Сменить
+          </Button>
+        </div>
+
+        <IngredientPicker
+          selectedIds={state.selectedIds}
+          onToggle={(id) => dispatch({ type: "TOGGLE_INGREDIENT", id })}
+          onSetCategory={(categoryIds, selected) =>
+            dispatch({ type: "SET_CATEGORY", categoryIds, selected })
+          }
+        />
+
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#2a1810]/10 bg-[#fff6eb]/95 px-4 py-3 backdrop-blur-sm">
+          <div className="mx-auto flex w-full max-w-lg items-center gap-2">
+            <Button
+              type="button"
+              size="lg"
+              className="flex-1"
+              disabled={count === 0}
+              onClick={handleBuild}
+            >
+              Собрать блюда{count > 0 ? ` · ${count}` : ""}
+            </Button>
+            {count > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() => dispatch({ type: "CLEAR_SELECTION" })}
+              >
+                Сбросить
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // cards mode
   const total = state.deckIds.length || 1;
   const done = Math.min(state.deckIndex, total);
   const deckExhausted = state.deckIndex >= state.deckIds.length;
+  const deckKey = state.deckIds.join("|");
 
   const handlePick = (node: SwipeableItem) => {
     dispatch({ type: "PICK_INGREDIENT", id: node.id });
@@ -40,32 +115,31 @@ export default function HomePage() {
     dispatch({ type: "SKIP_INGREDIENT", id: node.id });
   };
 
-  const handleFinish = () => {
-    dispatch({ type: "FINISH_SWIPING" });
-    router.push("/results");
-  };
-
-  const handleRemove = (id: string) => {
-    dispatch({ type: "REMOVE_SELECTED", id });
-  };
-
-  // remount только при изменении состава колоды (reset / возврат удалённого)
-  const deckKey = state.deckIds.join("|");
-
   return (
     <div className="flex w-full flex-col items-center gap-5">
-      <ProgressBar
-        step={done}
-        total={total}
-        label={`Продукты · выбрано ${state.selectedIds.length}`}
-      />
+      <div className="flex w-full max-w-md items-center justify-between gap-2">
+        <ProgressBar
+          step={done}
+          total={total}
+          label={`Продукты · выбрано ${count}`}
+        />
+      </div>
 
-      <div className="text-center">
+      <div className="relative w-full text-center">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="absolute right-0 top-0 text-[#8a4b12]"
+          onClick={() => dispatch({ type: "CLEAR_MODE" })}
+        >
+          Сменить
+        </Button>
         <h1 className="font-display text-2xl font-semibold text-[#2a1810]">
           Что есть на кухне?
         </h1>
         <p className="mt-1 text-sm text-[#5c3d2e]/75">
-          Свайпай все продукты · вправо — беру · влево — пропуск
+          Свайпай · вправо — беру · влево — пропуск
         </p>
       </div>
 
@@ -82,7 +156,7 @@ export default function HomePage() {
         <div className="flex h-[315px] w-full max-w-[285px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[#2a1810]/20 bg-white/50 px-4 text-center">
           <p className="font-display text-xl text-[#2a1810]">Колода пройдена</p>
           <p className="text-sm text-[#5c3d2e]">
-            Выбрано продуктов: {state.selectedIds.length}
+            Выбрано продуктов: {count}
           </p>
         </div>
       )}
@@ -92,12 +166,12 @@ export default function HomePage() {
           type="button"
           size="lg"
           className="w-full"
-          disabled={state.selectedIds.length === 0}
-          onClick={handleFinish}
+          disabled={count === 0}
+          onClick={handleBuild}
         >
           {deckExhausted
-            ? `Собрать блюда · ${state.selectedIds.length}`
-            : `К блюдам с выбранным · ${state.selectedIds.length}`}
+            ? `Собрать блюда · ${count}`
+            : `К блюдам с выбранным · ${count}`}
         </Button>
 
         <div className="flex gap-2">
@@ -113,7 +187,7 @@ export default function HomePage() {
             type="button"
             variant="outline"
             className="flex-1"
-            onClick={() => dispatch({ type: "RESET" })}
+            onClick={() => dispatch({ type: "CLEAR_SELECTION" })}
           >
             Начать заново
           </Button>
@@ -140,7 +214,9 @@ export default function HomePage() {
                   <button
                     type="button"
                     className="text-xs font-medium text-rose-700"
-                    onClick={() => handleRemove(ing!.id)}
+                    onClick={() =>
+                      dispatch({ type: "REMOVE_SELECTED", id: ing!.id })
+                    }
                   >
                     Удалить
                   </button>

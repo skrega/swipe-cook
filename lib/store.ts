@@ -10,13 +10,14 @@ import {
 } from "react";
 import { buildDishCandidates } from "./dishBuilder";
 import { getAllIngredients } from "./ingredients";
-import type { CookAction, CookState, Recipe } from "./types";
+import type { CookAction, CookState, Recipe, SelectionMode } from "./types";
 
 function initialDeckIds(): string[] {
   return getAllIngredients().map((i) => i.id);
 }
 
 export const initialState: CookState = {
+  selectionMode: null,
   deckIds: [],
   deckIndex: 0,
   selectedIds: [],
@@ -28,14 +29,11 @@ export const initialState: CookState = {
   recipeError: null,
   candidatesError: null,
   missingSuggestions: [],
-  phase: "swiping",
+  phase: "mode",
 };
 
 function createFreshState(): CookState {
-  return {
-    ...initialState,
-    deckIds: initialDeckIds(),
-  };
+  return { ...initialState };
 }
 
 function clearDerived(state: CookState): Pick<
@@ -59,8 +57,78 @@ function clearDerived(state: CookState): Pick<
   };
 }
 
+function enterMode(mode: SelectionMode): Partial<CookState> {
+  if (mode === "cards") {
+    return {
+      selectionMode: mode,
+      deckIds: initialDeckIds(),
+      deckIndex: 0,
+      selectedIds: [],
+      skippedIds: [],
+      phase: "selecting",
+    };
+  }
+  return {
+    selectionMode: mode,
+    deckIds: [],
+    deckIndex: 0,
+    selectedIds: [],
+    skippedIds: [],
+    phase: "selecting",
+  };
+}
+
 function cookReducer(state: CookState, action: CookAction): CookState {
   switch (action.type) {
+    case "SET_MODE":
+      return {
+        ...state,
+        ...clearDerived(state),
+        ...enterMode(action.mode),
+      };
+    case "CLEAR_MODE":
+      return {
+        ...createFreshState(),
+      };
+    case "TOGGLE_INGREDIENT": {
+      const selected = state.selectedIds.includes(action.id)
+        ? state.selectedIds.filter((id) => id !== action.id)
+        : [...state.selectedIds, action.id];
+      return {
+        ...state,
+        ...clearDerived(state),
+        selectedIds: selected,
+        phase: "selecting",
+      };
+    }
+    case "SET_CATEGORY": {
+      const idSet = new Set(action.categoryIds);
+      let selectedIds: string[];
+      if (action.selected) {
+        const next = new Set(state.selectedIds);
+        for (const id of action.categoryIds) next.add(id);
+        selectedIds = Array.from(next);
+      } else {
+        selectedIds = state.selectedIds.filter((id) => !idSet.has(id));
+      }
+      return {
+        ...state,
+        ...clearDerived(state),
+        selectedIds,
+        phase: "selecting",
+      };
+    }
+    case "CLEAR_SELECTION":
+      return {
+        ...state,
+        ...clearDerived(state),
+        selectedIds: [],
+        skippedIds: [],
+        deckIndex: 0,
+        deckIds:
+          state.selectionMode === "cards" ? initialDeckIds() : state.deckIds,
+        phase: "selecting",
+      };
     case "PICK_INGREDIENT": {
       if (state.selectedIds.includes(action.id)) {
         return {
@@ -73,7 +141,7 @@ function cookReducer(state: CookState, action: CookAction): CookState {
         ...clearDerived(state),
         selectedIds: [...state.selectedIds, action.id],
         deckIndex: Math.min(state.deckIndex + 1, state.deckIds.length),
-        phase: "swiping",
+        phase: "selecting",
       };
     }
     case "SKIP_INGREDIENT": {
@@ -88,31 +156,32 @@ function cookReducer(state: CookState, action: CookAction): CookState {
     }
     case "REMOVE_SELECTED": {
       const selectedIds = state.selectedIds.filter((id) => id !== action.id);
-      // вернуть карточку в оставшуюся колоду (сразу после текущего индекса)
       let nextDeck = state.deckIds;
-      if (!state.deckIds.slice(state.deckIndex).includes(action.id)) {
+      if (
+        state.selectionMode === "cards" &&
+        !state.deckIds.slice(state.deckIndex).includes(action.id)
+      ) {
         nextDeck = [
           ...state.deckIds.slice(0, state.deckIndex),
           action.id,
           ...state.deckIds.slice(state.deckIndex),
         ];
       }
-
       return {
         ...state,
         ...clearDerived(state),
         selectedIds,
         skippedIds: state.skippedIds.filter((id) => id !== action.id),
         deckIds: nextDeck,
-        phase: "swiping",
+        phase: "selecting",
       };
     }
-    case "FINISH_SWIPING": {
+    case "BUILD_DISHES": {
       if (state.selectedIds.length === 0) {
         return {
           ...state,
           candidatesError: "Выбери хотя бы один продукт",
-          missingSuggestions: ["любой продукт из колоды"],
+          missingSuggestions: ["любой продукт из списка"],
           phase: "results",
           candidates: [],
         };
@@ -197,11 +266,11 @@ function cookReducer(state: CookState, action: CookAction): CookState {
         ...clearDerived(state),
         phase: state.phase === "recipe" ? "results" : state.phase,
       };
-    case "GO_BACK_TO_SWIPES":
+    case "GO_BACK_TO_SELECT":
       return {
         ...state,
         ...clearDerived(state),
-        phase: "swiping",
+        phase: state.selectionMode ? "selecting" : "mode",
       };
     case "GO_BACK_TO_RESULTS":
       return {

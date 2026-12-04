@@ -58,9 +58,13 @@ export function resolveIngredientId(id: string): string | null {
 }
 
 export function getAllIngredients(): Ingredient[] {
-  return CATEGORY_ORDER.flatMap((cat) =>
-    catalog.ingredients.filter((i) => i.category === cat)
-  );
+  return CATEGORY_ORDER.flatMap((cat) => getIngredientsByCategory(cat));
+}
+
+export function getIngredientsByCategory(
+  category: IngredientCategory
+): Ingredient[] {
+  return catalog.ingredients.filter((i) => i.category === category);
 }
 
 export function hasRole(ing: Ingredient, role: IngredientRole): boolean {
