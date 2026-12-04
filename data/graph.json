@@ -1,0 +1,1087 @@
+{
+  "start": [
+    "chicken",
+    "beef",
+    "pork",
+    "salmon",
+    "shrimp",
+    "tofu",
+    "rice",
+    "pasta",
+    "egg",
+    "tomato",
+    "potato",
+    "zucchini",
+    "mushroom",
+    "broccoli",
+    "eggplant"
+  ],
+  "nodes": {
+    "chicken": {
+      "id": "chicken",
+      "type": "ingredient",
+      "label": "Курица",
+      "emoji": "🍗",
+      "next": [
+        "chicken_boil",
+        "chicken_fry",
+        "chicken_bake"
+      ],
+      "kcal": 165
+    },
+    "chicken_boil": {
+      "id": "chicken_boil",
+      "type": "method",
+      "label": "Варить",
+      "emoji": "🍲",
+      "next": [
+        "boil_pot"
+      ],
+      "recipeHint": "отварная курица для супа"
+    },
+    "chicken_fry": {
+      "id": "chicken_fry",
+      "type": "method",
+      "label": "Жарить",
+      "emoji": "🍳",
+      "next": [
+        "tool_pan",
+        "tool_wok",
+        "tool_grill"
+      ],
+      "recipeHint": "жареная курица с корочкой"
+    },
+    "chicken_bake": {
+      "id": "chicken_bake",
+      "type": "method",
+      "label": "Запечь",
+      "emoji": "🔥",
+      "next": [
+        "tool_oven",
+        "tool_airfryer"
+      ],
+      "recipeHint": "запечённая сочная курица"
+    },
+    "beef": {
+      "id": "beef",
+      "type": "ingredient",
+      "label": "Говядина",
+      "emoji": "🥩",
+      "next": [
+        "beef_fry",
+        "beef_stew"
+      ],
+      "kcal": 250
+    },
+    "beef_fry": {
+      "id": "beef_fry",
+      "type": "method",
+      "label": "Жарить",
+      "emoji": "🍳",
+      "next": [
+        "tool_pan",
+        "tool_grill",
+        "tool_grill_pan"
+      ],
+      "recipeHint": "стейк или жаркое"
+    },
+    "beef_stew": {
+      "id": "beef_stew",
+      "type": "method",
+      "label": "Тушить",
+      "emoji": "🍲",
+      "next": [
+        "tool_multicooker",
+        "tool_kazan"
+      ],
+      "recipeHint": "тушёная говядина"
+    },
+    "pork": {
+      "id": "pork",
+      "type": "ingredient",
+      "label": "Свинина",
+      "emoji": "🥓",
+      "next": [
+        "pork_fry",
+        "pork_bake"
+      ],
+      "kcal": 242
+    },
+    "pork_fry": {
+      "id": "pork_fry",
+      "type": "method",
+      "label": "Жарить",
+      "emoji": "🍳",
+      "next": [
+        "tool_pan",
+        "tool_grill_pan"
+      ],
+      "recipeHint": "свинина на сковороде"
+    },
+    "pork_bake": {
+      "id": "pork_bake",
+      "type": "method",
+      "label": "Запечь",
+      "emoji": "🔥",
+      "next": [
+        "tool_oven",
+        "tool_airfryer"
+      ],
+      "recipeHint": "запечённая свинина"
+    },
+    "salmon": {
+      "id": "salmon",
+      "type": "ingredient",
+      "label": "Лосось",
+      "emoji": "🐟",
+      "next": [
+        "salmon_bake",
+        "salmon_grill",
+        "salmon_steam"
+      ],
+      "kcal": 208
+    },
+    "salmon_bake": {
+      "id": "salmon_bake",
+      "type": "method",
+      "label": "Запечь",
+      "emoji": "🔥",
+      "next": [
+        "tool_oven",
+        "tool_airfryer"
+      ],
+      "recipeHint": "запечённый лосось"
+    },
+    "salmon_grill": {
+      "id": "salmon_grill",
+      "type": "method",
+      "label": "На гриле",
+      "emoji": "🔥",
+      "next": [
+        "tool_grill",
+        "tool_grill_pan"
+      ],
+      "recipeHint": "лосось на гриле"
+    },
+    "salmon_steam": {
+      "id": "salmon_steam",
+      "type": "method",
+      "label": "На пару",
+      "emoji": "💨",
+      "next": [
+        "tool_steamer"
+      ],
+      "recipeHint": "нежный лосось на пару"
+    },
+    "shrimp": {
+      "id": "shrimp",
+      "type": "ingredient",
+      "label": "Креветки",
+      "emoji": "🦐",
+      "next": [
+        "shrimp_fry",
+        "shrimp_boil"
+      ],
+      "kcal": 99
+    },
+    "shrimp_fry": {
+      "id": "shrimp_fry",
+      "type": "method",
+      "label": "Обжарить",
+      "emoji": "🍳",
+      "next": [
+        "tool_pan",
+        "tool_wok"
+      ],
+      "recipeHint": "креветки на сковороде"
+    },
+    "shrimp_boil": {
+      "id": "shrimp_boil",
+      "type": "method",
+      "label": "Отварить",
+      "emoji": "🍲",
+      "next": [
+        "boil_pot"
+      ],
+      "recipeHint": "отварные креветки"
+    },
+    "tofu": {
+      "id": "tofu",
+      "type": "ingredient",
+      "label": "Тофу",
+      "emoji": "🧊",
+      "next": [
+        "tofu_fry",
+        "tofu_stew"
+      ],
+      "kcal": 76
+    },
+    "tofu_fry": {
+      "id": "tofu_fry",
+      "type": "method",
+      "label": "Обжарить",
+      "emoji": "🍳",
+      "next": [
+        "tool_wok",
+        "tool_pan"
+      ],
+      "recipeHint": "хрустящий тофу"
+    },
+    "tofu_stew": {
+      "id": "tofu_stew",
+      "type": "method",
+      "label": "Тушить",
+      "emoji": "🍲",
+      "next": [
+        "tool_pan",
+        "tool_multicooker"
+      ],
+      "recipeHint": "тофу в соусе"
+    },
+    "rice": {
+      "id": "rice",
+      "type": "ingredient",
+      "label": "Рис",
+      "emoji": "🍚",
+      "next": [
+        "rice_boil",
+        "rice_fry"
+      ],
+      "kcal": 130
+    },
+    "rice_boil": {
+      "id": "rice_boil",
+      "type": "method",
+      "label": "Сварить",
+      "emoji": "🍲",
+      "next": [
+        "top_herbs",
+        "top_cheese",
+        "top_olive_oil"
+      ],
+      "recipeHint": "рассыпчатый рис гарнир"
+    },
+    "rice_fry": {
+      "id": "rice_fry",
+      "type": "method",
+      "label": "Обжарить",
+      "emoji": "🍳",
+      "next": [
+        "top_egg",
+        "top_soy",
+        "top_pepper",
+        "top_leek"
+      ],
+      "recipeHint": "жареный рис"
+    },
+    "pasta": {
+      "id": "pasta",
+      "type": "ingredient",
+      "label": "Паста",
+      "emoji": "🍝",
+      "next": [
+        "pasta_boil",
+        "pasta_bake"
+      ],
+      "kcal": 158
+    },
+    "pasta_boil": {
+      "id": "pasta_boil",
+      "type": "method",
+      "label": "Сварить",
+      "emoji": "🍲",
+      "next": [
+        "top_tomato",
+        "top_cheese",
+        "top_garlic",
+        "top_basil"
+      ],
+      "recipeHint": "паста с соусом"
+    },
+    "pasta_bake": {
+      "id": "pasta_bake",
+      "type": "method",
+      "label": "Запечь",
+      "emoji": "🔥",
+      "next": [
+        "top_cheese",
+        "top_cream",
+        "top_tomato",
+        "top_parmesan"
+      ],
+      "recipeHint": "паста-запеканка"
+    },
+    "egg": {
+      "id": "egg",
+      "type": "ingredient",
+      "label": "Яйцо",
+      "emoji": "🥚",
+      "next": [
+        "egg_fry",
+        "egg_boil",
+        "egg_omelette"
+      ],
+      "kcal": 155
+    },
+    "egg_fry": {
+      "id": "egg_fry",
+      "type": "method",
+      "label": "Пожарить",
+      "emoji": "🍳",
+      "next": [
+        "top_tomato",
+        "top_cheese",
+        "top_herbs",
+        "top_bacon"
+      ],
+      "recipeHint": "яичница"
+    },
+    "egg_boil": {
+      "id": "egg_boil",
+      "type": "method",
+      "label": "Сварить",
+      "emoji": "🥚",
+      "next": [
+        "top_herbs",
+        "top_pepper",
+        "top_mustard"
+      ],
+      "recipeHint": "варёные яйца"
+    },
+    "egg_omelette": {
+      "id": "egg_omelette",
+      "type": "method",
+      "label": "Омлет",
+      "emoji": "🍳",
+      "next": [
+        "top_cheese",
+        "top_tomato",
+        "top_cream",
+        "top_spinach"
+      ],
+      "recipeHint": "пышный омлет"
+    },
+    "tomato": {
+      "id": "tomato",
+      "type": "ingredient",
+      "label": "Томат",
+      "emoji": "🍅",
+      "next": [
+        "tomato_salad",
+        "tomato_stew"
+      ],
+      "kcal": 18
+    },
+    "tomato_salad": {
+      "id": "tomato_salad",
+      "type": "method",
+      "label": "Салат",
+      "emoji": "🥗",
+      "next": [
+        "top_herbs",
+        "top_onion",
+        "top_cheese",
+        "top_olive_oil"
+      ],
+      "recipeHint": "свежий салат"
+    },
+    "tomato_stew": {
+      "id": "tomato_stew",
+      "type": "method",
+      "label": "Тушить",
+      "emoji": "🍲",
+      "next": [
+        "top_garlic",
+        "top_onion",
+        "top_herbs",
+        "top_basil"
+      ],
+      "recipeHint": "тушёные томаты соус"
+    },
+    "potato": {
+      "id": "potato",
+      "type": "ingredient",
+      "label": "Картофель",
+      "emoji": "🥔",
+      "next": [
+        "potato_fry",
+        "potato_bake"
+      ],
+      "kcal": 77
+    },
+    "potato_fry": {
+      "id": "potato_fry",
+      "type": "method",
+      "label": "Жарить",
+      "emoji": "🍳",
+      "next": [
+        "tool_pan",
+        "tool_airfryer"
+      ],
+      "recipeHint": "жареный картофель"
+    },
+    "potato_bake": {
+      "id": "potato_bake",
+      "type": "method",
+      "label": "Запечь",
+      "emoji": "🔥",
+      "next": [
+        "tool_oven",
+        "tool_airfryer"
+      ],
+      "recipeHint": "запечённый картофель"
+    },
+    "zucchini": {
+      "id": "zucchini",
+      "type": "ingredient",
+      "label": "Кабачок",
+      "emoji": "🥒",
+      "next": [
+        "zucchini_fry",
+        "zucchini_bake",
+        "zucchini_stew"
+      ],
+      "kcal": 17
+    },
+    "zucchini_fry": {
+      "id": "zucchini_fry",
+      "type": "method",
+      "label": "Обжарить",
+      "emoji": "🍳",
+      "next": [
+        "tool_pan",
+        "tool_grill_pan"
+      ],
+      "recipeHint": "обжаренные кабачки"
+    },
+    "zucchini_bake": {
+      "id": "zucchini_bake",
+      "type": "method",
+      "label": "Запечь",
+      "emoji": "🔥",
+      "next": [
+        "tool_oven"
+      ],
+      "recipeHint": "запечённый кабачок"
+    },
+    "zucchini_stew": {
+      "id": "zucchini_stew",
+      "type": "method",
+      "label": "Тушить",
+      "emoji": "🍲",
+      "next": [
+        "tool_pan",
+        "tool_multicooker"
+      ],
+      "recipeHint": "тушёный кабачок"
+    },
+    "mushroom": {
+      "id": "mushroom",
+      "type": "ingredient",
+      "label": "Грибы",
+      "emoji": "🍄",
+      "next": [
+        "mushroom_fry",
+        "mushroom_stew"
+      ],
+      "kcal": 22
+    },
+    "mushroom_fry": {
+      "id": "mushroom_fry",
+      "type": "method",
+      "label": "Обжарить",
+      "emoji": "🍳",
+      "next": [
+        "tool_pan",
+        "tool_wok"
+      ],
+      "recipeHint": "жареные грибы"
+    },
+    "mushroom_stew": {
+      "id": "mushroom_stew",
+      "type": "method",
+      "label": "Тушить",
+      "emoji": "🍲",
+      "next": [
+        "tool_pan",
+        "tool_multicooker"
+      ],
+      "recipeHint": "тушёные грибы"
+    },
+    "broccoli": {
+      "id": "broccoli",
+      "type": "ingredient",
+      "label": "Брокколи",
+      "emoji": "🥦",
+      "next": [
+        "broccoli_steam",
+        "broccoli_fry",
+        "broccoli_bake"
+      ],
+      "kcal": 34
+    },
+    "broccoli_steam": {
+      "id": "broccoli_steam",
+      "type": "method",
+      "label": "На пару",
+      "emoji": "💨",
+      "next": [
+        "tool_steamer"
+      ],
+      "recipeHint": "брокколи на пару"
+    },
+    "broccoli_fry": {
+      "id": "broccoli_fry",
+      "type": "method",
+      "label": "Обжарить",
+      "emoji": "🍳",
+      "next": [
+        "tool_wok",
+        "tool_pan"
+      ],
+      "recipeHint": "обжаренная брокколи"
+    },
+    "broccoli_bake": {
+      "id": "broccoli_bake",
+      "type": "method",
+      "label": "Запечь",
+      "emoji": "🔥",
+      "next": [
+        "tool_oven",
+        "tool_airfryer"
+      ],
+      "recipeHint": "запечённая брокколи"
+    },
+    "eggplant": {
+      "id": "eggplant",
+      "type": "ingredient",
+      "label": "Баклажан",
+      "emoji": "🍆",
+      "next": [
+        "eggplant_bake",
+        "eggplant_fry"
+      ],
+      "kcal": 25
+    },
+    "eggplant_bake": {
+      "id": "eggplant_bake",
+      "type": "method",
+      "label": "Запечь",
+      "emoji": "🔥",
+      "next": [
+        "tool_oven"
+      ],
+      "recipeHint": "запечённый баклажан"
+    },
+    "eggplant_fry": {
+      "id": "eggplant_fry",
+      "type": "method",
+      "label": "Обжарить",
+      "emoji": "🍳",
+      "next": [
+        "tool_pan",
+        "tool_grill_pan"
+      ],
+      "recipeHint": "жареный баклажан"
+    },
+    "boil_pot": {
+      "id": "boil_pot",
+      "type": "tool",
+      "label": "Кастрюля",
+      "emoji": "🥘",
+      "next": [
+        "top_onion",
+        "top_carrot",
+        "top_potato",
+        "top_herbs"
+      ],
+      "recipeHint": "бульон или суп"
+    },
+    "tool_pan": {
+      "id": "tool_pan",
+      "type": "tool",
+      "label": "Сковорода",
+      "emoji": "🍳",
+      "next": [
+        "top_garlic",
+        "top_onion",
+        "top_cream",
+        "top_cheese"
+      ],
+      "recipeHint": "жаркое на сковороде"
+    },
+    "tool_wok": {
+      "id": "tool_wok",
+      "type": "tool",
+      "label": "Вок",
+      "emoji": "🥡",
+      "next": [
+        "top_soy",
+        "top_ginger",
+        "top_rice",
+        "top_pepper"
+      ],
+      "recipeHint": "азиатский стир-фрай"
+    },
+    "tool_grill": {
+      "id": "tool_grill",
+      "type": "tool",
+      "label": "Гриль",
+      "emoji": "🔥",
+      "next": [
+        "top_lemon",
+        "top_rosemary",
+        "top_garlic",
+        "top_potato"
+      ],
+      "recipeHint": "гриль с травами"
+    },
+    "tool_oven": {
+      "id": "tool_oven",
+      "type": "tool",
+      "label": "Духовка",
+      "emoji": "♨️",
+      "next": [
+        "top_cheese",
+        "top_tomato",
+        "top_herbs",
+        "top_cream"
+      ],
+      "recipeHint": "запекание с сыром"
+    },
+    "tool_airfryer": {
+      "id": "tool_airfryer",
+      "type": "tool",
+      "label": "Аэрогриль",
+      "emoji": "💨",
+      "next": [
+        "top_paprika",
+        "top_garlic",
+        "top_lemon",
+        "top_olive_oil"
+      ],
+      "recipeHint": "хрустящее без масла"
+    },
+    "tool_multicooker": {
+      "id": "tool_multicooker",
+      "type": "tool",
+      "label": "Мультиварка",
+      "emoji": "🍲",
+      "next": [
+        "top_onion",
+        "top_carrot",
+        "top_potato",
+        "top_herbs"
+      ],
+      "recipeHint": "томление в мультиварке"
+    },
+    "tool_steamer": {
+      "id": "tool_steamer",
+      "type": "tool",
+      "label": "Пароварка",
+      "emoji": "💨",
+      "next": [
+        "top_herbs",
+        "top_lemon",
+        "top_soy",
+        "top_olive_oil"
+      ],
+      "recipeHint": "приготовление на пару"
+    },
+    "tool_kazan": {
+      "id": "tool_kazan",
+      "type": "tool",
+      "label": "Казан",
+      "emoji": "🥘",
+      "next": [
+        "top_onion",
+        "top_carrot",
+        "top_garlic",
+        "top_paprika"
+      ],
+      "recipeHint": "плов или рагу в казане"
+    },
+    "tool_grill_pan": {
+      "id": "tool_grill_pan",
+      "type": "tool",
+      "label": "Сковорода-гриль",
+      "emoji": "🔲",
+      "next": [
+        "top_olive_oil",
+        "top_rosemary",
+        "top_garlic",
+        "top_lemon"
+      ],
+      "recipeHint": "полоски гриля на сковороде"
+    },
+    "top_onion": {
+      "id": "top_onion",
+      "type": "topping",
+      "label": "Лук",
+      "emoji": "🧅",
+      "next": [],
+      "kcal": 40
+    },
+    "top_carrot": {
+      "id": "top_carrot",
+      "type": "topping",
+      "label": "Морковь",
+      "emoji": "🥕",
+      "next": [],
+      "kcal": 41
+    },
+    "top_potato": {
+      "id": "top_potato",
+      "type": "topping",
+      "label": "Картофель",
+      "emoji": "🥔",
+      "next": [],
+      "kcal": 77
+    },
+    "top_herbs": {
+      "id": "top_herbs",
+      "type": "topping",
+      "label": "Зелень",
+      "emoji": "🌿",
+      "next": [],
+      "kcal": 15
+    },
+    "top_garlic": {
+      "id": "top_garlic",
+      "type": "topping",
+      "label": "Чеснок",
+      "emoji": "🧄",
+      "next": [],
+      "kcal": 149
+    },
+    "top_cream": {
+      "id": "top_cream",
+      "type": "topping",
+      "label": "Сливки",
+      "emoji": "🥛",
+      "next": [],
+      "kcal": 340
+    },
+    "top_cheese": {
+      "id": "top_cheese",
+      "type": "topping",
+      "label": "Сыр",
+      "emoji": "🧀",
+      "next": [],
+      "kcal": 402
+    },
+    "top_soy": {
+      "id": "top_soy",
+      "type": "topping",
+      "label": "Соевый соус",
+      "emoji": "🍶",
+      "next": [],
+      "kcal": 53
+    },
+    "top_ginger": {
+      "id": "top_ginger",
+      "type": "topping",
+      "label": "Имбирь",
+      "emoji": "🫚",
+      "next": [],
+      "kcal": 80
+    },
+    "top_rice": {
+      "id": "top_rice",
+      "type": "topping",
+      "label": "Рис",
+      "emoji": "🍚",
+      "next": [],
+      "kcal": 130
+    },
+    "top_pepper": {
+      "id": "top_pepper",
+      "type": "topping",
+      "label": "Перец",
+      "emoji": "🌶️",
+      "next": [],
+      "kcal": 40
+    },
+    "top_lemon": {
+      "id": "top_lemon",
+      "type": "topping",
+      "label": "Лимон",
+      "emoji": "🍋",
+      "next": [],
+      "kcal": 29
+    },
+    "top_rosemary": {
+      "id": "top_rosemary",
+      "type": "topping",
+      "label": "Розмарин",
+      "emoji": "🌱",
+      "next": [],
+      "kcal": 131
+    },
+    "top_tomato": {
+      "id": "top_tomato",
+      "type": "topping",
+      "label": "Томат",
+      "emoji": "🍅",
+      "next": [],
+      "kcal": 18
+    },
+    "top_paprika": {
+      "id": "top_paprika",
+      "type": "topping",
+      "label": "Паприка",
+      "emoji": "🫑",
+      "next": [],
+      "kcal": 282
+    },
+    "top_egg": {
+      "id": "top_egg",
+      "type": "topping",
+      "label": "Яйцо",
+      "emoji": "🥚",
+      "next": [],
+      "kcal": 155
+    },
+    "top_mushroom": {
+      "id": "top_mushroom",
+      "type": "topping",
+      "label": "Грибы",
+      "emoji": "🍄",
+      "next": [],
+      "kcal": 22
+    },
+    "top_zucchini": {
+      "id": "top_zucchini",
+      "type": "topping",
+      "label": "Кабачок",
+      "emoji": "🥒",
+      "next": [],
+      "kcal": 17
+    },
+    "top_butter": {
+      "id": "top_butter",
+      "type": "topping",
+      "label": "Сливочное масло",
+      "emoji": "🧈",
+      "next": [],
+      "kcal": 717
+    },
+    "top_leek": {
+      "id": "top_leek",
+      "type": "topping",
+      "label": "Лук-порей",
+      "emoji": "🥬",
+      "next": [],
+      "kcal": 61
+    },
+    "top_bell_pepper": {
+      "id": "top_bell_pepper",
+      "type": "topping",
+      "label": "Болгарский перец",
+      "emoji": "🫑",
+      "next": [],
+      "kcal": 27
+    },
+    "top_spinach": {
+      "id": "top_spinach",
+      "type": "topping",
+      "label": "Шпинат",
+      "emoji": "🥬",
+      "next": [],
+      "kcal": 23
+    },
+    "top_cilantro": {
+      "id": "top_cilantro",
+      "type": "topping",
+      "label": "Кинза",
+      "emoji": "🌿",
+      "next": [],
+      "kcal": 23
+    },
+    "top_basil": {
+      "id": "top_basil",
+      "type": "topping",
+      "label": "Базилик",
+      "emoji": "🌿",
+      "next": [],
+      "kcal": 23
+    },
+    "top_olive_oil": {
+      "id": "top_olive_oil",
+      "type": "topping",
+      "label": "Оливковое масло",
+      "emoji": "🫒",
+      "next": [],
+      "kcal": 884
+    },
+    "top_coconut_milk": {
+      "id": "top_coconut_milk",
+      "type": "topping",
+      "label": "Кокосовое молоко",
+      "emoji": "🥥",
+      "next": [],
+      "kcal": 230
+    },
+    "top_tomato_paste": {
+      "id": "top_tomato_paste",
+      "type": "topping",
+      "label": "Томатная паста",
+      "emoji": "🍅",
+      "next": [],
+      "kcal": 82
+    },
+    "top_mustard": {
+      "id": "top_mustard",
+      "type": "topping",
+      "label": "Горчица",
+      "emoji": "🌭",
+      "next": [],
+      "kcal": 66
+    },
+    "top_honey": {
+      "id": "top_honey",
+      "type": "topping",
+      "label": "Мёд",
+      "emoji": "🍯",
+      "next": [],
+      "kcal": 304
+    },
+    "top_nuts": {
+      "id": "top_nuts",
+      "type": "topping",
+      "label": "Орехи",
+      "emoji": "🥜",
+      "next": [],
+      "kcal": 607
+    },
+    "top_bacon": {
+      "id": "top_bacon",
+      "type": "topping",
+      "label": "Бекон",
+      "emoji": "🥓",
+      "next": [],
+      "kcal": 541
+    },
+    "top_parmesan": {
+      "id": "top_parmesan",
+      "type": "topping",
+      "label": "Пармезан",
+      "emoji": "🧀",
+      "next": [],
+      "kcal": 431
+    },
+    "top_broccoli": {
+      "id": "top_broccoli",
+      "type": "topping",
+      "label": "Брокколи",
+      "emoji": "🥦",
+      "next": [],
+      "kcal": 34
+    },
+    "top_eggplant": {
+      "id": "top_eggplant",
+      "type": "topping",
+      "label": "Баклажан",
+      "emoji": "🍆",
+      "next": [],
+      "kcal": 25
+    },
+    "top_corn": {
+      "id": "top_corn",
+      "type": "topping",
+      "label": "Кукуруза",
+      "emoji": "🌽",
+      "next": [],
+      "kcal": 86
+    },
+    "top_peas": {
+      "id": "top_peas",
+      "type": "topping",
+      "label": "Горошек",
+      "emoji": "🟢",
+      "next": [],
+      "kcal": 81
+    },
+    "top_cabbage": {
+      "id": "top_cabbage",
+      "type": "topping",
+      "label": "Капуста",
+      "emoji": "🥬",
+      "next": [],
+      "kcal": 25
+    },
+    "garnish_rice": {
+      "id": "garnish_rice",
+      "type": "topping",
+      "label": "Рис",
+      "emoji": "🍚",
+      "next": [],
+      "kcal": 130
+    },
+    "garnish_potato": {
+      "id": "garnish_potato",
+      "type": "topping",
+      "label": "Картофель",
+      "emoji": "🥔",
+      "next": [],
+      "kcal": 77
+    },
+    "garnish_pasta": {
+      "id": "garnish_pasta",
+      "type": "topping",
+      "label": "Паста",
+      "emoji": "🍝",
+      "next": [],
+      "kcal": 158
+    },
+    "garnish_buckwheat": {
+      "id": "garnish_buckwheat",
+      "type": "topping",
+      "label": "Гречка",
+      "emoji": "🥣",
+      "next": [],
+      "kcal": 110
+    },
+    "garnish_couscous": {
+      "id": "garnish_couscous",
+      "type": "topping",
+      "label": "Кускус",
+      "emoji": "🌾",
+      "next": [],
+      "kcal": 112
+    },
+    "garnish_quinoa": {
+      "id": "garnish_quinoa",
+      "type": "topping",
+      "label": "Киноа",
+      "emoji": "🥗",
+      "next": [],
+      "kcal": 120
+    }
+  },
+  "sides": {
+    "garnishes": [
+      "garnish_rice",
+      "garnish_potato",
+      "garnish_pasta",
+      "garnish_buckwheat",
+      "garnish_couscous",
+      "garnish_quinoa"
+    ],
+    "vegetables": [
+      "top_broccoli",
+      "top_zucchini",
+      "top_spinach",
+      "top_bell_pepper",
+      "top_carrot",
+      "top_mushroom",
+      "top_leek",
+      "top_eggplant",
+      "top_tomato",
+      "top_corn",
+      "top_peas",
+      "top_cabbage",
+      "top_onion"
+    ]
+  }
+}
