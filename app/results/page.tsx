@@ -97,24 +97,13 @@ export default function ResultsPage() {
         <Button
           type="button"
           variant="outline"
-          className="flex-1"
+          className="w-full"
           onClick={() => {
             dispatch({ type: "RESET" });
             router.push("/");
           }}
         >
           Начать заново
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          className="flex-1"
-          onClick={() => {
-            dispatch({ type: "GO_BACK_TO_SWIPES" });
-            router.push("/");
-          }}
-        >
-          Изменить продукты
         </Button>
       </div>
     </div>
